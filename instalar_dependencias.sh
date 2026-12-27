@@ -24,4 +24,4 @@ traer() {
 traer components/arduino https://github.com/espressif/arduino-esp32.git 94afccf35fb1e401facddbcf9e13bcf7c76a31d8
 traer external/btstack   https://github.com/bluekitchen/btstack.git     8a8b616e04b07612a273978131efad32a083b1ed
 
-echo "Listo. Ahora compila con: pio run -e esp32dev"
+echo "Listo. Sigue con el paso 3 del README."
