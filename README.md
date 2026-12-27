@@ -10,20 +10,47 @@ Robot de fútbol radiocontrolado de 15x15 cm (categoría RoboFut). Se maneja con
 Versiones anteriores: [V1](https://github.com/juansebastiam984-glitch/robot-soccer-V1) y
 [V2](https://github.com/juansebastiam984-glitch/robot-soccer-V2).
 
-## Hardware
+## Conexiones
 
-| Pieza | Conexión |
+Cada fila es un cable. Los pines **no son los del V2**. Los lados son vistos **desde atrás** del robot.
+
+### Driver de motores TB6612FNG
+
+| Pin del driver | Pin del ESP32 | Para qué sirve |
+|---|---|---|
+| STBY | GPIO 13 | Encender el driver |
+| AIN1 | GPIO 26 | Sentido de la rueda **derecha** |
+| AIN2 | GPIO 25 | Sentido de la rueda **derecha** |
+| PWMA | GPIO 27 | Velocidad de la rueda **derecha** |
+| BIN1 | GPIO 33 | Sentido de la rueda **izquierda** |
+| BIN2 | GPIO 32 | Sentido de la rueda **izquierda** |
+| PWMB | GPIO 14 | Velocidad de la rueda **izquierda** |
+
+El motor A es el derecho y el motor B el izquierdo.
+
+### Giroscopio MPU6050
+
+| Pin del MPU6050 | Pin del ESP32 |
 |---|---|
-| ESP32 clásico (ESP32-D0WD-V3, USB CP2102) | — |
-| Driver de motores TB6612FNG | STBY GPIO 13 |
-| Motor A (rueda **derecha**) | AIN1 26, AIN2 25, PWMA 27 |
-| Motor B (rueda **izquierda**) | BIN1 33, BIN2 32, PWMB 14 |
-| MPU6050 (I2C) | SDA 21, SCL 22 |
-| Buzzer pasivo | GPIO 18 |
-| Botón de modo (a GND) | GPIO 19 |
-| LED azul de la placa | GPIO 2 |
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO 21 |
+| SCL | GPIO 22 |
 
-**Los pines no son los del V2.** No conectes a la vez el USB y la alimentación de las pilas.
+### Botón, buzzer y LED
+
+| Pieza | Pin del ESP32 | Nota |
+|---|---|---|
+| Botón de modo | GPIO 19 | La otra pata va a GND |
+| Buzzer pasivo (señal) | GPIO 18 | |
+| LED azul | GPIO 2 | Ya viene en la placa: no lleva cable |
+
+### Alimentación
+
+Las pilas alimentan el ESP32 por **VIN**, a través de un regulador LM2596.
+**Nunca conectes a la vez el USB y las pilas.**
+
+La placa es un ESP32 clásico (ESP32-D0WD-V3, USB CP2102).
 
 ## Dos modos
 
