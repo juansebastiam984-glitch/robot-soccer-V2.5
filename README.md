@@ -105,35 +105,119 @@ bash pruebas/memoria_rumbo.sh
 
 ## Compilar y subir
 
-Proyecto ESP-IDF 5.5 con Arduino como componente y [Bluepad32](https://github.com/ricardoquesada/bluepad32),
-compilado con PlatformIO.
+Funciona desde una **terminal**: no hace falta Visual Studio. En Windows usa **PowerShell**.
+Los comandos son iguales en Linux, Windows y Mac, salvo donde se indica.
 
-1. Descarga el repositorio y las dependencias:
-   ```bash
-   git clone https://github.com/juansebastiam984-glitch/robot-soccer-V2.5.git
-   cd robot-soccer-V2.5
-   bash instalar_dependencias.sh
-   ```
-2. Crea tus dos archivos de datos (git los ignora):
-   ```bash
-   cp main/config_robot.ejemplo.h main/config_robot.h
-   cp main/secreto.ejemplo.h main/secreto.h
-   ```
-   - `config_robot.h`: la MAC de tu mando. Si no la sabes, sube el programa con ceros y conecta el mando: el robot
-     lo rechaza, pero muestra su MAC en el monitor serie (115200).
-   - `secreto.h`: tu código para el celular, de 4 a 20 letras o números. Con `CAMBIAME` el celular no maneja.
-3. Compila:
-   ```bash
-   pio run -e esp32dev
-   ```
-   Con Python 3.14 PlatformIO falla; usa `uvx --python 3.13 --from platformio==6.1.18 platformio run -e esp32dev`.
-4. La **primera vez**, borra la placa y sube las tres partes:
-   ```bash
-   cd .pio/build/esp32dev
-   esptool --chip esp32 --port /dev/ttyUSB0 --baud 115200 erase-flash
-   esptool --chip esp32 --port /dev/ttyUSB0 --baud 115200 write-flash 0x1000 bootloader.bin 0x8000 partitions.bin 0x10000 firmware.bin
-   ```
-   Las siguientes veces basta con `write-flash 0x10000 firmware.bin`, que conserva lo aprendido.
+> Solo está probado en Linux. Si algo falla en Windows o Mac, abre un *Issue* en este repositorio.
+
+### 1. Instalar los programas (una sola vez)
+
+Hacen falta **git** y **[uv](https://docs.astral.sh/uv/)**. uv descarga solo Python, PlatformIO y esptool.
+
+**Linux** (git se instala con el gestor de paquetes de tu sistema):
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+**Windows:**
+```powershell
+winget install --id Git.Git -e
+winget install --id astral-sh.uv -e
+```
+
+**Mac:**
+```bash
+xcode-select --install
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Cierra la terminal y ábrela de nuevo.
+
+### 2. Descargar el proyecto
+
+Usa una carpeta con una ruta corta y **sin espacios**. En Windows, por ejemplo:
+```powershell
+mkdir C:\esp
+cd C:\esp
+```
+
+En los tres sistemas:
+```bash
+git clone https://github.com/juansebastiam984-glitch/robot-soccer-V2.5.git
+cd robot-soccer-V2.5
+```
+
+Después descarga las dependencias.
+
+**Linux y Mac:**
+```bash
+bash instalar_dependencias.sh
+```
+
+**Windows** (usa el bash que viene con git):
+```powershell
+git config --global core.longpaths true
+& "C:\Program Files\Git\bin\bash.exe" instalar_dependencias.sh
+```
+
+### 3. Poner tus datos
+
+```bash
+cp main/config_robot.ejemplo.h main/config_robot.h
+cp main/secreto.ejemplo.h main/secreto.h
+```
+
+Edita los dos archivos nuevos con cualquier editor de texto. Git los ignora, así que no se publican.
+
+- `config_robot.h`: la MAC de tu mando. Si no la sabes, sube el programa con ceros y conecta el mando: el robot
+  lo rechaza, pero muestra su MAC en el monitor serie (115200).
+- `secreto.h`: tu código para el celular, de 4 a 20 letras o números. Con `CAMBIAME` el celular no maneja.
+
+### 4. Compilar
+
+```bash
+uvx --python 3.13 --from platformio==6.1.18 platformio run -e esp32dev
+```
+
+La primera vez tarda más, porque descarga las herramientas. Al final debe decir `SUCCESS`.
+
+### 5. Subir a la placa
+
+Apaga las pilas y conecta por USB **solo la placa del robot**.
+
+La **primera vez** hay que borrar la placa entera y subir las tres partes:
+```bash
+cd .pio/build/esp32dev
+uvx esptool --chip esp32 --baud 115200 erase-flash
+uvx esptool --chip esp32 --baud 115200 write-flash 0x1000 bootloader.bin 0x8000 partitions.bin 0x10000 firmware.bin
+```
+
+Las siguientes veces, después de compilar, basta con esto, que conserva lo aprendido:
+```bash
+cd .pio/build/esp32dev
+uvx esptool --chip esp32 --baud 115200 write-flash 0x10000 firmware.bin
+```
+
+Para volver a la carpeta del proyecto: `cd ../../..`
+
+### Si no encuentra la placa
+
+esptool busca el puerto solo. Si no lo encuentra, agrega `--port` con el tuyo justo después de `esptool`:
+
+| Sistema | Puerto | Cómo verlo | Causa habitual |
+|---|---|---|---|
+| Linux | `--port /dev/ttyUSB0` | `ls /dev/ttyUSB*` | Tu usuario no tiene permiso (grupo `dialout` o `uucp`) |
+| Windows | `--port COM3` | Administrador de dispositivos → Puertos (COM y LPT) | Falta el [driver CP210x](https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers) |
+| Mac | `--port /dev/cu.usbserial-0001` | `ls /dev/cu.*` | El cable es solo de carga, sin datos |
+
+El número cambia en cada computador. Si dice `Failed to start stub flasher`, repite el comando. Si el puerto está
+ocupado, cierra el monitor serie.
+
+### Con VS Code (opcional)
+
+Para editar con más comodidad, abre la carpeta en [VS Code](https://code.visualstudio.com/) con la extensión
+**PlatformIO IDE**. Su terminal sirve para todos los comandos de arriba. Sube con `esptool`, como en el paso 5: el
+botón *Upload* usa otra velocidad, y a 460800 la subida falló en el V2.
 
 ### Primera prueba: ruedas en el aire
 
