@@ -47,8 +47,19 @@ El motor A es el derecho y el motor B el izquierdo.
 
 ### Alimentación
 
-Las pilas alimentan el ESP32 por **VIN**, a través de un regulador LM2596.
-**Nunca conectes a la vez el USB y las pilas.**
+El reductor de voltaje **LM2596** baja el voltaje de las pilas para alimentar el ESP32:
+
+**Pilas → LM2596 → VIN del ESP32**
+
+| Pin del LM2596 | Va a |
+|---|---|
+| IN+ | Positivo (+) de las pilas |
+| IN- | Negativo (-) de las pilas |
+| OUT+ | VIN del ESP32 |
+| OUT- | GND del ESP32 |
+
+- **Antes de conectar el ESP32**, mide la salida del LM2596 con un multímetro y ajústala a **5 V** con su tornillo.
+- **Nunca conectes a la vez el USB y las pilas.** El interruptor de las pilas debe estar apagado al usar el USB.
 
 La placa es un ESP32 clásico (ESP32-D0WD-V3, USB CP2102).
 
