@@ -30,7 +30,7 @@ Alimentación y motores:
 
 | Pin del driver | Va a | Para qué sirve |
 |---|---|---|
-| VM | Positivo (+) de las pilas, después del interruptor | Corriente de los motores |
+| VM | Positivo (+) de las pilas, después del fusible y el interruptor | Corriente de los motores |
 | VCC | 3V3 del ESP32 | Alimentar la lógica del driver |
 | GND | GND común: ESP32 y negativo (-) de las pilas | |
 | AO1 y AO2 | Los dos cables del motor **derecho** | |
@@ -61,9 +61,19 @@ El reductor de voltaje **LM2596** baja el voltaje de las pilas para alimentar el
 
 **Pilas → LM2596 → VIN del ESP32**
 
+El positivo (+) de las pilas pasa primero por un **fusible** y el interruptor. Después se separa en dos cables:
+
+```
+Pilas (+) ── FUSIBLE ── INTERRUPTOR ──┬── IN+ del LM2596
+                                      └── VM del driver
+```
+
+- Pon el fusible lo más cerca posible del positivo de las pilas: el cable que va antes queda sin protección.
+- Valor inicial: **5 A** (estimado, sin medir en el robot).
+
 | Pin del LM2596 | Va a |
 |---|---|
-| IN+ | Positivo (+) de las pilas |
+| IN+ | Positivo (+) de las pilas, después del fusible y el interruptor |
 | IN- | Negativo (-) de las pilas |
 | OUT+ | VIN del ESP32 |
 | OUT- | GND del ESP32 |
