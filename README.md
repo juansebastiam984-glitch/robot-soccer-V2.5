@@ -26,6 +26,16 @@ Cada fila es un cable. Los pines **no son los del V2**. Los lados son vistos **d
 | BIN2 | GPIO 32 | Sentido de la rueda **izquierda** |
 | PWMB | GPIO 14 | Velocidad de la rueda **izquierda** |
 
+Alimentación y motores:
+
+| Pin del driver | Va a | Para qué sirve |
+|---|---|---|
+| VM | Positivo (+) de las pilas, después del interruptor | Corriente de los motores |
+| VCC | 3V3 del ESP32 | Alimentar la lógica del driver |
+| GND | GND común: ESP32 y negativo (-) de las pilas | |
+| AO1 y AO2 | Los dos cables del motor **derecho** | |
+| BO1 y BO2 | Los dos cables del motor **izquierdo** | |
+
 El motor A es el derecho y el motor B el izquierdo.
 
 ### Giroscopio MPU6050
